@@ -103,6 +103,13 @@ def run_agent(conversation: list[dict], items: pd.DataFrame, dataset: str, datas
     system_prompt = SYSTEM_PROMPT.format(
         dataset_label=dataset_label, dataset_rules=DATASET_RULES.get(dataset, "")
     )
+    # The user's own words, whatever language they used. search_catalog asks
+    # Claude for an English phrase, so for non-English catalogs this is the
+    # only reliable way for the literal words the user typed to reach the
+    # lexical bonus in search() -- it does not depend on Claude translating.
+    last_user_text = next(
+        (m["content"] for m in reversed(conversation) if m["role"] == "user"), ""
+    )
 
     for _ in range(MAX_STEPS):
         response = client.messages.create(
@@ -122,7 +129,9 @@ def run_agent(conversation: list[dict], items: pd.DataFrame, dataset: str, datas
         messages.append({"role": "assistant", "content": response.content})
         tool_results = []
         for block in tool_calls:
-            results, _ = search(block.input["query"], items, dataset)
+            results, _ = search(
+                block.input["query"], items, dataset, extra_text=last_user_text
+            )
             for _, row in results.iterrows():
                 seen[str(row["item_id"])] = row
             tool_results.append(

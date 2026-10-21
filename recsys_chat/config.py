@@ -21,8 +21,15 @@ EMBEDDING_MODELS = {
     "alnahal": "paraphrase-multilingual-MiniLM-L12-v2",
 }
 
-TOP_K_MATCHES = 5
+TOP_K_MATCHES = 20
 SAMPLE_SIZE = 6
+
+# Added per word shared between the query and a title, before ranking.
+# Pure semantic similarity can bury an exact word match under several
+# shorter, more generic titles (e.g. a specific "honey with garlic" product
+# ranking below a dozen plain "honey" variants); this fixes the ranking
+# without changing the semantic score shown to the user as the confidence.
+LEXICAL_BONUS = 0.15
 
 # Heuristic thresholds, picked by trying a few values on real queries,
 # not from a formal evaluation. Worth revisiting with usage data.
