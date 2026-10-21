@@ -102,5 +102,6 @@ python -m pytest tests/test_logic.py -v
 - The confidence thresholds (0.55 and 0.35) were picked by trying values and checking results by eye. They have not been tuned against human judgments.
 - The Amazon and Yelp datasets are a random sample of 3,000 items, not the full catalog. Al-Nahal Al-Jawal is small enough that all scraped items are kept.
 - The Yelp table contains every kind of business, not only restaurants, and Yelp has no product photos in the source files.
+- `scrape_store.py` discovers products through the store's `sitemap.xml`. That sitemap can lag behind the real catalog (confirmed: a product in stock and sold by the store was missing from its own sitemap), so a product can be missing from `items_alnahal.csv` even though it is live on the site. Re-running `scrape_store.py` periodically is the current mitigation; it is safe to re-run since it resumes from what is already saved.
 - Search runs on the item title only. Adding the description to the embedding text would likely help.
 - Some image links come from the original datasets and can stop working over time.
