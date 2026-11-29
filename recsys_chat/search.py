@@ -1,9 +1,9 @@
 """Semantic search inside a single, user-selected dataset."""
 
 import re
+from functools import cache
 
 import pandas as pd
-import streamlit as st
 import torch
 from sentence_transformers import SentenceTransformer, util
 
@@ -38,13 +38,13 @@ def embedding_model_name(dataset: str) -> str:
     return EMBEDDING_MODELS.get(dataset, DEFAULT_EMBEDDING_MODEL)
 
 
-@st.cache_resource
+@cache
 def load_embedding_model(model_name: str) -> SentenceTransformer:
     """Small local model; no API cost per query."""
     return SentenceTransformer(model_name)
 
 
-@st.cache_resource
+@cache
 def get_embeddings(dataset: str, titles: tuple) -> torch.Tensor:
     """One embedding per item title, saved to disk after the first run."""
     path = PROCESSED_DIR / f"embeddings_{dataset}.pt"

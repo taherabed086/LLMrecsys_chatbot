@@ -180,6 +180,8 @@ Why things are the way they are. Read this before proposing to change any of the
   (0.58 to 0.71) does not overlap Item-kNN or the embedding baselines, so the main answer is clear.
   Cost: wide intervals on subgroups and no claim against strong CF. Report: `notes/eval_report.md`.
 
+- MCP `search_catalog` returns at most 20 items (`MAX_RESULTS`, decided 2026-11-29). Reason: one call must not dump the whole catalog.
+
 ## Known issues
 
 - Arabic token normalization strips only a leading "ال". Words like "بالثوم" do not match "ثوم".

@@ -3,3 +3,4 @@ pandas
 anthropic
 sentence-transformers
 torch
+mcp>=2,<3
