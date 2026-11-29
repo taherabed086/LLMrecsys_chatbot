@@ -181,17 +181,15 @@ Why things are the way they are. Read this before proposing to change any of the
   Cost: wide intervals on subgroups and no claim against strong CF. Report: `notes/eval_report.md`.
 
 - MCP `search_catalog` returns at most 20 items (`MAX_RESULTS`, decided 2026-11-29). Reason: one call must not dump the whole catalog.
+- Arabic tokens: a leading ب, ل, و, ف, ك is stripped only when "ال" follows and the word is longer than 4 letters (decided 2026-11-29). Reason: "بالثوم" must match "ثوم" while "بركة", "ورد", "والد" stay intact. Known cost: "كالسيوم" or "كالوري" also lose the first letter. Only the lexical boost uses this, so embeddings need no rebuild.
+- Claude API errors in `run_agent` are caught (`anthropic.APIError`), logged to stderr, and answered with a short friendly message and no cards (decided 2026-11-29). Reason: no traceback in front of the user. No extra retry: the SDK already retries twice.
 
 ## Known issues
 
-- Arabic token normalization strips only a leading "ال". Words like "بالثوم" do not match "ثوم".
-  Planned fix: strip a leading ب, ل, و, ف, ك only when followed by "ال", so words like
-  "بركة" or "ورد" stay intact. Check whether this is already done before touching it.
 - Confidence thresholds (0.55, 0.35) were tuned by eye on English data. The "high" badge is not
   reliable for Arabic.
 - `search_catalog` in the agent says "Short English search phrase". For `alnahal` the query should
   be Arabic. Check before changing.
-- No error handling around the Claude API call.
 - No personalization in the app yet (no user history).
 
 ## Offline evaluation (done on 200 users, see Decision log and `notes/eval_report.md`)

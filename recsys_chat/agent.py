@@ -1,6 +1,7 @@
 """A small tool-using agent: Claude searches the catalog, then picks what to show."""
 
 import json
+import sys
 
 import anthropic
 import pandas as pd
@@ -10,6 +11,7 @@ from recsys_chat.llm import _api_key
 from recsys_chat.search import confidence_level, search
 
 MAX_STEPS = 4
+API_ERROR_MESSAGE = "I could not reach the assistant right now. Please try again in a moment."
 
 SYSTEM_PROMPT = """You help a user find items in a catalog of: {dataset_label}.
 Work in two phases. First use search_catalog to find candidates (you may search
@@ -112,14 +114,18 @@ def run_agent(conversation: list[dict], items: pd.DataFrame, dataset: str, datas
     )
 
     for _ in range(MAX_STEPS):
-        response = client.messages.create(
-            model=CLAUDE_MODEL,
-            max_tokens=700,
-            system=system_prompt,
-            tools=[SEARCH_TOOL, ANSWER_TOOL],
-            tool_choice={"type": "any"},  # every turn must end in a tool call
-            messages=messages,
-        )
+        try:
+            response = client.messages.create(
+                model=CLAUDE_MODEL,
+                max_tokens=700,
+                system=system_prompt,
+                tools=[SEARCH_TOOL, ANSWER_TOOL],
+                tool_choice={"type": "any"},  # every turn must end in a tool call
+                messages=messages,
+            )
+        except anthropic.APIError as error:
+            print(f"Claude API error: {error!r}", file=sys.stderr)
+            return API_ERROR_MESSAGE, None, None
 
         tool_calls = [b for b in response.content if b.type == "tool_use"]
         final = next((b for b in tool_calls if b.name == "answer_user"), None)

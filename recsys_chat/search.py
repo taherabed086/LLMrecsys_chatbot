@@ -25,6 +25,10 @@ def _normalize_token(token: str) -> str:
     (e.g. "العسل" vs "عسل", "حبة" vs "حبه")."""
     token = re.sub(r"[إأآ]", "ا", token)
     token = token.replace("ى", "ي").replace("ة", "ه")
+    # A one-letter prefix (ب ل و ف ك) is dropped only when "ال" follows it, so
+    # "بالثوم" becomes "ثوم" but "بركة" and "ورد" stay intact.
+    if len(token) > 4 and token[0] in "بلوفك" and token[1:3] == "ال":
+        token = token[1:]
     if token.startswith("ال") and len(token) > 3:
         token = token[2:]
     return token
