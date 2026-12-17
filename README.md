@@ -4,6 +4,19 @@ A chatbot that recommends items from a real catalog. You pick a dataset, look at
 
 **Live demo:** <https://llmrecsyschatbot.streamlit.app>
 
+## Results: can an LLM recommend better than classic methods?
+
+Offline test on Amazon Video Games: for each user, rank the item they actually bought next among 20 candidates (popularity-matched negatives, temporal split, 200 users, 95% bootstrap intervals).
+
+| System | Recall@5 | 95% interval | nDCG@5 |
+|---|---|---|---|
+| **Claude (LLM ranking)** | **0.640** | 0.580 to 0.710 | **0.469** |
+| Title embeddings (e5) | 0.465 | 0.395 to 0.530 | 0.346 |
+| Item-kNN (collaborative filtering) | 0.310 | 0.250 to 0.375 | 0.211 |
+| Popularity | 0.195 | 0.135 to 0.250 | 0.115 |
+
+The LLM beats a text-embedding baseline by about 18 points with non-overlapping intervals. Part of the gap may come from the model having seen Amazon products during training. Full method and limitations: [`notes/eval_report.md`](notes/eval_report.md).
+
 ## How it works
 
 1. **Choose a dataset** in the sidebar (Amazon Beauty, Amazon Video Games, Yelp, or the Al-Nahal Al-Jawal honey and herbs store).
